@@ -6,6 +6,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Sin publicar]
 
+### Corregido
+- `CalendarioSercotec.Parsear` ya no lanza una excepción cuando recibe una respuesta vacía: entrega una lista sin convocatorias.
+
 ### Documentación
 - README: salida real del ejemplo de uso.
 - README: diagrama de cómo funciona el motor.
