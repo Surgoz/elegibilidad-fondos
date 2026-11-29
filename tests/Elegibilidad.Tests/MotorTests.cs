@@ -218,6 +218,20 @@ public class CalendarioSercotecTests
     [InlineData("")]
     public void Un_calendario_que_no_se_pudo_leer_da_estado_desconocido_y_no_cerrado(string respuesta) =>
         Assert.Equal(EstadoPostulacion.Desconocida, CalendarioSercotec.Resolver(V("sercotec-crece"), CalendarioSercotec.Parsear(respuesta)).Estado);
+
+    [Theory]
+    [InlineData("https://sercotec.cl/convocatoria/x", true)]
+    [InlineData("https://www.sercotec.cl/convocatoria/x", true)]
+    [InlineData("https://WWW.SERCOTEC.CL/convocatoria/x", true)]
+    [InlineData("https://evilsercotec.cl/x", false)]
+    [InlineData("https://sercotec.cl.example.com/x", false)]
+    [InlineData("https://www.sercotec.cl@example.com/x", false)]
+    [InlineData("http://www.sercotec.cl/x", false)]
+    public void Solo_se_acepta_un_enlace_de_postulacion_del_dominio_de_Sercotec(string url, bool aceptado)
+    {
+        var html = $"<b>CONVOCATORIAS EN POSTULACI&#211;N</b><ul><li><a href=\"x\">CRECE</a><p onclick=\"window.open('{url}')\" class=\"postular\">Postular</p></li></ul>";
+        Assert.Equal(aceptado, CalendarioSercotec.Parsear(html).Any());
+    }
 }
 
 

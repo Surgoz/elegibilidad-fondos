@@ -44,7 +44,7 @@ public static partial class CalendarioSercotec
                 var titulo = TituloRx().Match(li);
                 if (!titulo.Success) continue;
                 var url = abierta && PostularRx().IsMatch(li) ? UrlPostularRx().Match(li).Groups[1].Value : "";
-                if (abierta && !(Uri.TryCreate(url, UriKind.Absolute, out var u) && u.Scheme == Uri.UriSchemeHttps && u.Host.EndsWith("sercotec.cl", StringComparison.OrdinalIgnoreCase))) continue;
+                if (abierta && !EnlaceOficial.Es(url, "sercotec.cl")) continue;
                 var inicio = InicioRx().Match(li);
                 res.Add(new ConvocatoriaSercotec(WebUtility.HtmlDecode(titulo.Groups[1].Value).Trim(), WebUtility.HtmlDecode(InstrumentoRx().Match(li).Groups[1].Value).Trim(),
                     WebUtility.HtmlDecode(RegionRx().Match(li).Groups[1].Value).Trim(), inicio.Success ? inicio.Groups[1].Value.Trim() : "", url, abierta));
