@@ -190,6 +190,11 @@ public class CalendarioSercotecTests
     [Fact]
     public void Sin_calendario_el_estado_es_desconocido_y_no_cerrado() =>
         Assert.Equal(EstadoPostulacion.Desconocida, CalendarioSercotec.Resolver(V("sercotec-crece"), null).Estado);
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Una_respuesta_vacia_no_lanza_una_excepcion(string respuesta) => Assert.Empty(CalendarioSercotec.Parsear(respuesta));
 }
 
 

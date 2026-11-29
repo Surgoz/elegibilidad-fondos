@@ -28,6 +28,7 @@ public static partial class CalendarioSercotec
     public static IReadOnlyList<ConvocatoriaSercotec> Parsear(string html)
     {
         var res = new List<ConvocatoriaSercotec>();
+        if (string.IsNullOrWhiteSpace(html)) return res;
         int iAbiertas = html.IndexOf("CONVOCATORIAS EN POSTULACI", StringComparison.Ordinal);
         int iProximas = html.IndexOf("CONVOCATORIAS</b>", Math.Max(iAbiertas, 0) + 1, StringComparison.Ordinal);
         int iActividades = html.IndexOf("ACTIVIDADES CENTROS", StringComparison.Ordinal);
