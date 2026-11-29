@@ -1,6 +1,8 @@
 name: Vigencia
 # Cada lunes comprueba que ninguna revisión contra las bases oficiales esté vencida ni venza en los próximos 30 días.
 # Si falla, GitHub avisa por correo: hay que volver a comparar ese programa con su página oficial y actualizar su fecha «revisado».
+# Límite: en un repositorio público, GitHub desactiva los flujos programados tras 60 días sin actividad y esta alerta deja de correr.
+# Si en la pestaña Actions aparece desactivado, se reactiva con: gh workflow enable vigencia.yml
 on:
   schedule:
     - cron: "0 12 * * 1"
