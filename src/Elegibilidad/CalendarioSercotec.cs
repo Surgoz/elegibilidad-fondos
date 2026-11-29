@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace Elegibilidad;
@@ -10,8 +11,9 @@ public record ConvocatoriaSercotec(string Titulo, string Instrumento, string Reg
 public record EstadoPlazo(EstadoPostulacion Estado, string Texto, IReadOnlyList<Enlace> Enlaces, IReadOnlyList<SeccionOficial>? Detalle = null);
 
 /// <summary>
-/// Lee el calendario público de Sercotec (la respuesta HTML de <c>widgetsercotec.sercotec.cl/Calendario/TraerInformacion/?region=0&amp;tipoInstrumento=0</c>)
-/// y decide si un programa tiene convocatorias abiertas. No hace llamadas de red: quien usa la biblioteca descarga el HTML y se lo entrega.
+/// Lee el calendario público de Sercotec (la respuesta de <c>widgetsercotec.sercotec.cl/Calendario/TraerInformacion/?region=0&amp;tipoInstrumento=0</c>:
+/// un JSON con el HTML en <c>data</c>; también se acepta ese HTML ya extraído) y decide si un programa tiene convocatorias abiertas.
+/// No hace llamadas de red: quien usa la biblioteca descarga la respuesta y se la entrega.
 /// Cada convocatoria abierta trae el enlace exacto de «Postular».
 /// </summary>
 public static partial class CalendarioSercotec
@@ -28,6 +30,7 @@ public static partial class CalendarioSercotec
     public static IReadOnlyList<ConvocatoriaSercotec> Parsear(string html)
     {
         var res = new List<ConvocatoriaSercotec>();
+        if (html.TrimStart().StartsWith('{')) html = HtmlDelJson(html);
         if (string.IsNullOrWhiteSpace(html)) return res;
         int iAbiertas = html.IndexOf("CONVOCATORIAS EN POSTULACI", StringComparison.Ordinal);
         int iProximas = html.IndexOf("CONVOCATORIAS</b>", Math.Max(iAbiertas, 0) + 1, StringComparison.Ordinal);
@@ -55,6 +58,17 @@ public static partial class CalendarioSercotec
         }
         if (iProximas >= 0) Leer(html[iProximas..(iActividades > iProximas ? iActividades : html.Length)], false);
         return res;
+    }
+
+    /// <summary>El HTML que viene en <c>data</c>. Un JSON que no se puede leer o que no trae ese texto se trata como una respuesta vacía.</summary>
+    private static string HtmlDelJson(string json)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            return doc.RootElement.TryGetProperty("data", out var d) && d.ValueKind == JsonValueKind.String ? d.GetString() ?? "" : "";
+        }
+        catch (JsonException) { return ""; }
     }
 
     private static string Normalizar(string s)

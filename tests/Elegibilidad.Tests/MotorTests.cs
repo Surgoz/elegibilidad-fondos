@@ -195,6 +195,22 @@ public class CalendarioSercotecTests
     [InlineData("")]
     [InlineData("   ")]
     public void Una_respuesta_vacia_no_lanza_una_excepcion(string respuesta) => Assert.Empty(CalendarioSercotec.Parsear(respuesta));
+
+    [Fact]
+    public void Lee_el_JSON_tal_como_lo_responde_la_direccion_del_calendario()
+    {
+        var json = System.Text.Json.JsonSerializer.Serialize(new { Codigo = 1, Mensaje = "", data = Html });
+        var leidas = CalendarioSercotec.Parsear(json);
+        Assert.Equal(2, leidas.Count);
+        Assert.Equal(CalendarioSercotec.Parsear(Html), leidas);
+    }
+
+    [Theory]
+    [InlineData("""{"Codigo":0,"Mensaje":"error"}""")]
+    [InlineData("""{"data":null}""")]
+    [InlineData("""{"data":""}""")]
+    [InlineData("{cortado")]
+    public void Un_JSON_sin_calendario_no_lanza_una_excepcion(string respuesta) => Assert.Empty(CalendarioSercotec.Parsear(respuesta));
 }
 
 
