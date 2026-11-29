@@ -258,6 +258,19 @@ public class ConvocatoriasFiaTests
         Assert.Equal("https://convocatoria.fia.cl/", c.UrlPostulacion);
     }
 
+    [Theory]
+    [InlineData("https://fia.cl/postular", true)]
+    [InlineData("https://convocatoria.fia.cl/", true)]
+    [InlineData("https://sofia.cl/postular", false)]
+    [InlineData("https://evilfia.cl/postular", false)]
+    [InlineData("https://fia.cl.example.com/postular", false)]
+    [InlineData("http://convocatoria.fia.cl/", false)]
+    public void Solo_se_acepta_un_enlace_de_postulacion_del_dominio_de_FIA(string url, bool aceptado)
+    {
+        var json = $$$"""[{"slug":"x","link":"https://www.fia.cl/x","title":{"rendered":"x"},"content":{"rendered":"<p>FORMA DE POSTULACI&Oacute;N {{{url}}} </p>"}}]""";
+        Assert.Equal(aceptado ? url : null, ConvocatoriasFia.Parsear(json).Single().UrlPostulacion);
+    }
+
     [Fact]
     public void Entrega_el_texto_oficial_por_apartados_para_mostrarlo_dentro_de_la_aplicacion()
     {

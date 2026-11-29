@@ -64,7 +64,7 @@ public static partial class ConvocatoriasFia
             var texto = EspaciosRx().Replace(WebUtility.HtmlDecode(TagRx().Replace(html, " ")), " ");
             var cierres = CierreRx().Matches(texto).Select(Fecha).Where(f => f is not null).Select(f => f!.Value).ToList();
             var url = UrlRx().Match(texto) is { Success: true } m ? m.Groups[1].Value.TrimEnd('.', ',', ')') : null;
-            if (url is not null && !(Uri.TryCreate(url, UriKind.Absolute, out var u) && u.Scheme == Uri.UriSchemeHttps && u.Host.EndsWith("fia.cl", StringComparison.OrdinalIgnoreCase))) url = null;
+            if (url is not null && !EnlaceOficial.Es(url, "fia.cl")) url = null;
             res.Add(new ConvocatoriaFia(titulo, e.TryGetProperty("slug", out var s) ? s.GetString() ?? "" : "", e.TryGetProperty("link", out var l) ? l.GetString() ?? "" : "",
                 Fecha(InicioRx().Match(texto)), cierres.Count > 0 ? cierres.Max() : null, url, Secciones(html)));
         }
