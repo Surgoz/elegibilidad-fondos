@@ -6,7 +6,11 @@ using System.Text.RegularExpressions;
 namespace Elegibilidad;
 
 /// <summary>Una convocatoria publicada por FIA (Fundación para la Innovación Agraria) en su API pública de WordPress.</summary>
-public record ConvocatoriaFia(string Titulo, string Slug, string Link, DateOnly? Inicio, DateOnly? Cierre, string? UrlPostulacion, IReadOnlyList<SeccionOficial>? Secciones = null);
+public record ConvocatoriaFia(string Titulo, string Slug, string Link, DateOnly? Inicio, DateOnly? Cierre, string? UrlPostulacion, IReadOnlyList<SeccionOficial>? Secciones = null)
+{
+    /// <summary>Hora de <see cref="Cierre"/> («15:00», hora de Chile) tal como la publica FIA; null si el texto no la dice.</summary>
+    public string? HoraCierre { get; init; }
+}
 
 /// <summary>
 /// Lee las convocatorias de FIA desde su API pública (<c>https://www.fia.cl/wp-json/wp/v2/convocatorias</c>), que trae el texto oficial con las fechas de INICIO y CIERRE
@@ -17,7 +21,7 @@ public static partial class ConvocatoriasFia
     private static readonly string[] Meses = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
     [GeneratedRegex(@"INICIO:\s*(\d{1,2})\s*de\s+([A-Za-zñÑáéíóú]+)\s+de\s+(\d{4})", RegexOptions.IgnoreCase)] private static partial Regex InicioRx();
-    [GeneratedRegex(@"CIERRE:\s*(\d{1,2})\s*de\s+([A-Za-zñÑáéíóú]+)\s+de\s+(\d{4})", RegexOptions.IgnoreCase)] private static partial Regex CierreRx();
+    [GeneratedRegex(@"CIERRE:\s*(\d{1,2})\s*de\s+([A-Za-zñÑáéíóú]+)\s+de\s+(\d{4})(?:\s*,?\s*(?:a|hasta)\s+las\s+(\d{1,2}[:.]\d{2}))?", RegexOptions.IgnoreCase)] private static partial Regex CierreRx();
     [GeneratedRegex(@"FORMA DE POSTULACI[ÓO]N.*?(https?://[^\s<>""']+)", RegexOptions.IgnoreCase | RegexOptions.Singleline)] private static partial Regex UrlRx();
     [GeneratedRegex(@"<(script|style)[^>]*>.*?</\1>", RegexOptions.Singleline | RegexOptions.IgnoreCase)] private static partial Regex ScriptRx();
     [GeneratedRegex(@"<[^>]+>")] private static partial Regex TagRx();
@@ -62,11 +66,13 @@ public static partial class ConvocatoriasFia
             var titulo = WebUtility.HtmlDecode(TagRx().Replace(Texto("title", "rendered"), "")).Trim();
             var html = ScriptRx().Replace(Texto("content", "rendered"), " ");
             var texto = EspaciosRx().Replace(WebUtility.HtmlDecode(TagRx().Replace(html, " ")), " ");
-            var cierres = CierreRx().Matches(texto).Select(Fecha).Where(f => f is not null).Select(f => f!.Value).ToList();
+            // Con ampliación de plazo hay más de un cierre: vale la fecha más tardía (si se repite, la última publicada), con su hora.
+            var cierre = CierreRx().Matches(texto).Select(x => (Fecha: Fecha(x), Hora: x.Groups[4].Success ? x.Groups[4].Value.Replace('.', ':') : null))
+                .Where(x => x.Fecha is not null).OrderBy(x => x.Fecha).LastOrDefault();
             var url = UrlRx().Match(texto) is { Success: true } m ? m.Groups[1].Value.TrimEnd('.', ',', ')') : null;
             if (url is not null && !EnlaceOficial.Es(url, "fia.cl")) url = null;
             res.Add(new ConvocatoriaFia(titulo, e.TryGetProperty("slug", out var s) ? s.GetString() ?? "" : "", e.TryGetProperty("link", out var l) ? l.GetString() ?? "" : "",
-                Fecha(InicioRx().Match(texto)), cierres.Count > 0 ? cierres.Max() : null, url, Secciones(html)));
+                Fecha(InicioRx().Match(texto)), cierre.Fecha, url, Secciones(html)) { HoraCierre = cierre.Hora });
         }
         return res;
     }
@@ -86,7 +92,8 @@ public static partial class ConvocatoriasFia
         if (c.UrlPostulacion is not null) enlaces.Add(new Enlace("Ir a postular en la plataforma de FIA", c.UrlPostulacion));
         if (c.Link.StartsWith("https://", StringComparison.Ordinal)) enlaces.Add(new Enlace("Bases y detalle de la convocatoria (FIA)", c.Link));
         if (c.Inicio is { } i && hoy < i) return new(EstadoPostulacion.Proxima, $"La postulación abre el {i:dd-MM-yyyy}.", enlaces, c.Secciones);
-        if (hoy <= c.Cierre!.Value) return new(EstadoPostulacion.Abierta, $"Postulación abierta hasta el {c.Cierre:dd-MM-yyyy} a las 15:00 (hora de Chile).", enlaces, c.Secciones);
+        var hora = c.HoraCierre is null ? "" : $" a las {c.HoraCierre} (hora de Chile)";
+        if (hoy <= c.Cierre!.Value) return new(EstadoPostulacion.Abierta, $"Postulación abierta hasta el {c.Cierre:dd-MM-yyyy}{hora}.", enlaces, c.Secciones);
         return new(EstadoPostulacion.Cerrada, $"Fuera de plazo: la postulación cerró el {c.Cierre:dd-MM-yyyy}.", enlaces, c.Secciones);
     }
 }

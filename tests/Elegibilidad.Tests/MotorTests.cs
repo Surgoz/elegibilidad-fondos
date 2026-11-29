@@ -271,6 +271,25 @@ public class ConvocatoriasFiaTests
         Assert.Equal(aceptado ? url : null, ConvocatoriasFia.Parsear(json).Single().UrlPostulacion);
     }
 
+    private static IReadOnlyList<ConvocatoriaFia> ConContenido(string contenido) =>
+        ConvocatoriasFia.Parsear($$$"""[{"slug":"x-linea-3","link":"https://www.fia.cl/x","title":{"rendered":"x"},"content":{"rendered":"{{{contenido}}}"}}]""");
+
+    [Theory]
+    [InlineData("30 de abril de 2027 a las 12:00 horas", "Postulación abierta hasta el 30-04-2027 a las 12:00 (hora de Chile).")]
+    [InlineData("30 de abril de 2027, hasta las 17:30 horas", "Postulación abierta hasta el 30-04-2027 a las 17:30 (hora de Chile).")]
+    [InlineData("30 de abril de 2027 a las <strong>13.00</strong> horas", "Postulación abierta hasta el 30-04-2027 a las 13:00 (hora de Chile).")]
+    [InlineData("30 de abril de 2027", "Postulación abierta hasta el 30-04-2027.")]
+    public void Muestra_la_hora_de_cierre_que_dicen_las_bases(string cierre, string esperado) =>
+        Assert.Equal(esperado, ConvocatoriasFia.Resolver(V, ConContenido($"<p>CIERRE: {cierre}</p>"), new DateOnly(2027, 4, 30)).Texto);
+
+    [Fact]
+    public void Con_ampliacion_de_plazo_vale_la_hora_del_ultimo_cierre()
+    {
+        var c = ConContenido("<p>CIERRE: 1 de abril de 2027 a las 15:00 horas</p><p>CIERRE: 8 de abril de 2027 a las 13:00 horas</p>").Single();
+        Assert.Equal(new DateOnly(2027, 4, 8), c.Cierre);
+        Assert.Equal("13:00", c.HoraCierre);
+    }
+
     [Fact]
     public void Entrega_el_texto_oficial_por_apartados_para_mostrarlo_dentro_de_la_aplicacion()
     {
