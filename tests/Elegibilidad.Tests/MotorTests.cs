@@ -211,6 +211,13 @@ public class CalendarioSercotecTests
     [InlineData("""{"data":""}""")]
     [InlineData("{cortado")]
     public void Un_JSON_sin_calendario_no_lanza_una_excepcion(string respuesta) => Assert.Empty(CalendarioSercotec.Parsear(respuesta));
+
+    [Theory]
+    [InlineData("<html><body>Sitio en mantención</body></html>")]
+    [InlineData("""{"Codigo":0,"Mensaje":"error"}""")]
+    [InlineData("")]
+    public void Un_calendario_que_no_se_pudo_leer_da_estado_desconocido_y_no_cerrado(string respuesta) =>
+        Assert.Equal(EstadoPostulacion.Desconocida, CalendarioSercotec.Resolver(V("sercotec-crece"), CalendarioSercotec.Parsear(respuesta)).Estado);
 }
 
 

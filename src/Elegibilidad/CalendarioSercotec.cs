@@ -87,12 +87,15 @@ public static partial class CalendarioSercotec
     }
 
     /// <summary>
-    /// Estado de un programa de tipo «externo». Con <paramref name="calendario"/> nulo (no se pudo consultar) el estado es «Desconocida»: nunca se marca como cerrado por no haber podido mirar.
+    /// Estado de un programa de tipo «externo». Con <paramref name="calendario"/> nulo (no se pudo consultar) o sin ninguna convocatoria de ningún programa
+    /// (lo más probable es que no se haya podido leer: página de mantención, formato cambiado) el estado es «Desconocida»: nunca se marca como cerrado por no haber podido mirar.
     /// </summary>
     public static EstadoPlazo Resolver(Ventana v, IReadOnlyList<ConvocatoriaSercotec>? calendario)
     {
         if (calendario is null)
             return new(EstadoPostulacion.Desconocida, "No pudimos consultar hoy el calendario de Sercotec. Confirma las fechas en su sitio.", []);
+        if (calendario.Count == 0)
+            return new(EstadoPostulacion.Desconocida, "No pudimos leer convocatorias en el calendario de Sercotec. Confirma las fechas en su sitio.", []);
         var mias = calendario.Where(c => Coincide(c, v)).ToList();
         var abiertas = mias.Where(c => c.Abierta).ToList();
         if (abiertas.Count > 0)
