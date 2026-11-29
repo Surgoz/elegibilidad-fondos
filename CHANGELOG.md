@@ -10,6 +10,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - `CalendarioSercotec.Parsear` ya no lanza una excepción cuando recibe una respuesta vacía: entrega una lista sin convocatorias.
 - `CalendarioSercotec.Parsear` entiende la respuesta tal como la entrega la dirección del calendario (un JSON con el HTML en `data`); antes leía cero convocatorias. El HTML ya extraído se sigue aceptando.
 - Un calendario de Sercotec sin ninguna convocatoria legible (página de mantención, formato cambiado) deja los programas en estado «desconocido»; antes los mostraba como «cerrados».
+- Seguridad: el enlace de postulación de Sercotec debe ser de `sercotec.cl` o de un subdominio; antes se aceptaba cualquier dominio terminado en esas letras (por ejemplo `evilsercotec.cl`).
 
 ### Documentación
 - README: salida real del ejemplo de uso.
