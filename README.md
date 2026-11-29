@@ -1,5 +1,10 @@
 # ElegibilidadFondos
 
+[![Pruebas](https://github.com/saraivaruas/elegibilidad-fondos/actions/workflows/ci.yml/badge.svg)](https://github.com/saraivaruas/elegibilidad-fondos/actions/workflows/ci.yml)
+[![Vigencia](https://github.com/saraivaruas/elegibilidad-fondos/actions/workflows/vigencia.yml/badge.svg)](https://github.com/saraivaruas/elegibilidad-fondos/actions/workflows/vigencia.yml)
+[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-green)](LICENSE)
+![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet&logoColor=white)
+
 Proyecto de **Jorge Luis Saraiva Ruas** ([@saraivaruas](https://github.com/saraivaruas)) · MIT
 
 Motor de elegibilidad para fondos y programas de financiamiento en Chile (Corfo, Sercotec, ANID, FIA, FOSIS, ProChile, INDAP, GORE, Municipalidad de Providencia y otros).
