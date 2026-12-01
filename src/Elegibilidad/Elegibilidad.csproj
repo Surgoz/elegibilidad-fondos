@@ -6,7 +6,6 @@
     <RootNamespace>Elegibilidad</RootNamespace>
     <Version>0.5.1</Version>
     <Authors>Jorge Luis Saraiva Ruas</Authors>
-    <Company>Inge Innova</Company>
     <Copyright>Copyright (c) 2026 Jorge Luis Saraiva Ruas</Copyright>
     <PackageProjectUrl>https://github.com/saraivaruas/elegibilidad-fondos</PackageProjectUrl>
     <RepositoryUrl>https://github.com/saraivaruas/elegibilidad-fondos</RepositoryUrl>
