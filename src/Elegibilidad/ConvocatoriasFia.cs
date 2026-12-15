@@ -21,7 +21,7 @@ public static partial class ConvocatoriasFia
     private static readonly string[] Meses = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
     [GeneratedRegex(@"INICIO:\s*(\d{1,2})\s*de\s+([A-Za-zñÑáéíóú]+)\s+de\s+(\d{4})", RegexOptions.IgnoreCase)] private static partial Regex InicioRx();
-    [GeneratedRegex(@"CIERRE:\s*(\d{1,2})\s*de\s+([A-Za-zñÑáéíóú]+)\s+de\s+(\d{4})(?:\s*,?\s*(?:a|hasta)\s+las\s+(\d{1,2}[:.]\d{2}))?", RegexOptions.IgnoreCase)] private static partial Regex CierreRx();
+    [GeneratedRegex(@"CIERRE\s*:\s*(\d{1,2})\s*de\s+([A-Za-zñÑáéíóú]+)\s+de\s+(\d{4})(?:\s*,?\s*(?:a|hasta)\s+las\s+(\d{1,2}[:.]\d{2}))?", RegexOptions.IgnoreCase)] private static partial Regex CierreRx();
     [GeneratedRegex(@"FORMA DE POSTULACI[ÓO]N.*?(https?://[^\s<>""']+)", RegexOptions.IgnoreCase | RegexOptions.Singleline)] private static partial Regex UrlRx();
     [GeneratedRegex(@"<(script|style)[^>]*>.*?</\1>", RegexOptions.Singleline | RegexOptions.IgnoreCase)] private static partial Regex ScriptRx();
     [GeneratedRegex(@"<[^>]+>")] private static partial Regex TagRx();

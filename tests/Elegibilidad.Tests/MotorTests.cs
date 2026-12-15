@@ -283,6 +283,14 @@ public class ConvocatoriasFiaTests
         Assert.Equal(esperado, ConvocatoriasFia.Resolver(V, ConContenido($"<p>CIERRE: {cierre}</p>"), new DateOnly(2027, 4, 30)).Texto);
 
     [Fact]
+    public void Lee_la_fecha_y_la_hora_con_espacio_antes_de_los_dos_puntos_de_cierre()
+    {
+        var c = ConContenido("<p>CIERRE : 27 de agosto de 2026 a las 15:00 horas</p>").Single();
+        Assert.Equal(new DateOnly(2026, 8, 27), c.Cierre);
+        Assert.Equal("15:00", c.HoraCierre);
+    }
+
+    [Fact]
     public void Con_ampliacion_de_plazo_vale_la_hora_del_ultimo_cierre()
     {
         var c = ConContenido("<p>CIERRE: 1 de abril de 2027 a las 15:00 horas</p><p>CIERRE: 8 de abril de 2027 a las 13:00 horas</p>").Single();
