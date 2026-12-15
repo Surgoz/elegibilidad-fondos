@@ -291,6 +291,10 @@ public class ConvocatoriasFiaTests
     }
 
     [Fact]
+    public void Con_espacio_antes_de_los_dos_puntos_de_inicio_no_aparece_abierta_antes_de_tiempo() =>
+        Assert.Equal("La postulación abre el 13-05-2026.", ConvocatoriasFia.Resolver(V, ConContenido("<p><strong>INICIO</strong>: <strong>13</strong> de mayo de 2026</p><p><strong>CIERRE</strong>: <strong>28</strong> de julio de 2026, hasta las 15:00 horas</p>"), new DateOnly(2026, 5, 10)).Texto);
+
+    [Fact]
     public void Con_ampliacion_de_plazo_vale_la_hora_del_ultimo_cierre()
     {
         var c = ConContenido("<p>CIERRE: 1 de abril de 2027 a las 15:00 horas</p><p>CIERRE: 8 de abril de 2027 a las 13:00 horas</p>").Single();
