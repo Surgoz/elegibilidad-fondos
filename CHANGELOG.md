@@ -20,6 +20,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - README y flujo «Vigencia»: GitHub desactiva la alerta semanal tras 60 días sin actividad en el repositorio; se explica cómo reactivarla.
 - README: salida real del ejemplo de uso.
 - README: diagrama de cómo funciona el motor.
+- README: invitación a colaborar, con enlaces a los issues para una primera contribución y a los que piden ayuda.
 
 ## [0.5.1] - 2026-10-22
 ### Documentación
