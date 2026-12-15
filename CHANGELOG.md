@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 ## [Sin publicar]
 
 ### Corregido
+- `ConvocatoriasFia` reconoce la fecha y la hora de cierre aunque haya un espacio antes de los dos puntos en «CIERRE :».
 - La biblioteca ya no declara una empresa en sus metadatos: autor y derechos quedan como están (`13a0c9f`).
 - `CalendarioSercotec.Parsear` ya no lanza una excepción cuando recibe una respuesta vacía: entrega una lista sin convocatorias.
 - `CalendarioSercotec.Parsear` entiende la respuesta tal como la entrega la dirección del calendario (un JSON con el HTML en `data`); antes leía cero convocatorias. El HTML ya extraído se sigue aceptando.
